@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lì xì online - Need</title>
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  color:white;
+  background:url('background.png') no-repeat center center fixed;
+  background-size:cover;
+}
+.container{
+  background:rgba(0,0,0,0.65);
+  max-width:650px;
+  margin:20px auto;
+  padding:20px;
+  border-radius:10px;
+}
+input, select, textarea, button{
+  width:100%;
+  padding:10px;
+  margin:6px 0;
+  border-radius:6px;
+  border:none;
+}
+button{
+  background:#ffcc00;
+  font-weight:bold;
+  cursor:pointer;
+}
+.envelopes img{
+  width:90px;
+  margin:8px;
+  cursor:pointer;
+}
+.envelopes{
+  text-align:center;
+  display:none;
+}
+.result{
+  display:none;
+  background:#c62828;
+  padding:15px;
+  border-radius:10px;
+  margin-top:10px;
+}
+#history{
+  display:none;
+  margin-top:15px;
+  background:#222;
+  padding:10px;
+  border-radius:8px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h2>Bốc Lì Xì Online 🎉</h2>
+
+<input id="name" placeholder="Họ và tên">
+<input id="age" type="number" placeholder="Tuổi">
+<input id="dob" placeholder="Ngày sinh">
+
+<select id="gender">
+<option value="">Chọn giới tính</option>
+<option value="nam">Nam</option>
+<option value="nu">Nữ</option>
+</select>
+
+<h3>Câu hỏi về Need</h3>
+<label>1. Bạn và Need có mối quan hệ gì?</label>
+<textarea id="q1"></textarea>
+
+<label>2. Need thích màu gì nhất?</label>
+<select id="q2">
+<option value="">--Chọn--</option>
+<option>xanh dương</option>
+<option>cam</option>
+<option>hồng</option>
+<option>đỏ</option>
+</select>
+
+<label>3. Cảm nhận của bạn về Need?</label>
+<textarea id="q3"></textarea>
+
+<button onclick="startLucky()">Bắt đầu bốc lì xì</button>
+
+<div class="envelopes" id="envelopes"></div>
+
+<div class="result" id="result"></div>
+
+<button onclick="viewHistory()">Xem danh sách người đã bốc</button>
+<div id="history"></div>
+</div>
+
+<script>
+const ADMIN_PASS = "123456"; // bạn có thể đổi mật khẩu
+
+function startLucky(){
+  let name = document.getElementById("name").value.trim();
+  let gender = document.getElementById("gender").value;
+  let q1 = document.getElementById("q1").value.trim();
+  let q2 = document.getElementById("q2").value;
+  let q3 = document.getElementById("q3").value.trim();
+
+  if(!name || !gender || q1.length < 5 || !q2 || !q3){
+    alert("Vui lòng nhập đầy đủ thông tin.");
+    return;
+  }
+
+  let env = document.getElementById("envelopes");
+  env.innerHTML="";
+  env.style.display="block";
+
+  for(let i=0;i<9;i++){
+    let img = document.createElement("img");
+    img.src="https://i.imgur.com/O7bK9xS.png";
+    img.onclick=()=>openLucky(name,gender,q2,q1,q3);
+    env.appendChild(img);
+  }
+}
+
+function openLucky(name,gender,q2,q1,q3){
+  let money;
+  if(q2==="xanh dương") money=20000;
+  else money = Math.floor(Math.random()*6000)+5000;
+
+  let wish="";
+  if(gender==="nu"){
+    wish=`Chúc bạn ${name} có một năm mới vui vẻ, ngày càng xinh gái và thành công, sớm lấy chồng.`;
+  } else {
+    wish=`Chúc bạn ${name} có một năm mới nhiều niềm vui và sớm lấy vợ nhé.`;
+  }
+
+  document.getElementById("result").style.display="block";
+  document.getElementById("result").innerHTML=
+  `<h3>🎊 Chúc mừng năm mới 🎊</h3>
+  <p>${wish}</p>
+  <p><b>Số tiền bạn nhận được: ${money}đ</b></p>
+  <p>Hãy gửi QR cho mình nhé!</p>`;
+
+  saveHistory(name,gender,money,q1,q3);
+}
+
+function saveHistory(name,gender,money,q1,q3){
+  let data = JSON.parse(localStorage.getItem("lixi_data")||"[]");
+  data.push({name,gender,money,q1,q3,time:new Date().toLocaleString()});
+  localStorage.setItem("lixi_data",JSON.stringify(data));
+}
+
+function viewHistory(){
+  let pass = prompt("Nhập mật khẩu để xem danh sách:");
+  if(pass !== ADMIN_PASS){
+    alert("Sai mật khẩu!");
+    return;
+  }
+
+  let box = document.getElementById("history");
+  let data = JSON.parse(localStorage.getItem("lixi_data")||"[]");
+  box.style.display="block";
+  box.innerHTML="";
+
+  data.forEach(d=>{
+    box.innerHTML += `<p>👤 ${d.name} - ${d.money}đ - ${d.time}</p>`;
+  });
+}
+</script>
+</body>
+</html>
